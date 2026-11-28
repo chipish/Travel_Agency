@@ -30,25 +30,34 @@ public class CheckoutServiceImpl implements CheckoutService {
     public PurchaseResponse placeOrder(Purchase purchase) {
 
         Cart cart = purchase.getCart();
-
-        String orderTrackingNumber = generateOrderTrackingNumber();
-        cart.setOrderTrackingNumber(orderTrackingNumber);
-
         Set<CartItem> cartItems = purchase.getCartItems();
-        cartItems.forEach(cart::add);
 
-        cart.setStatus(StatusType.ORDERED);
+        if (cart == null || cartItems == null || cartItems.isEmpty()) {
+            return new PurchaseResponse("Cart cannot be empty");
+        }
+        else {
+            String orderTrackingNumber = generateOrderTrackingNumber();
+            cart.setOrderTrackingNumber(orderTrackingNumber);
 
-        Customer customer = customerRepository.findById(purchase.getCustomer().getId())
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
-        cart.setCustomer(customer);
+            cartItems.forEach(cart::add);
 
-        cartRepository.save(cart);
+            cart.setStatus(StatusType.ORDERED);
 
-        return new PurchaseResponse(orderTrackingNumber);
+            Customer customer = purchase.getCustomer();
+            if (customer != null && customer.getId() != null)
+            {
+                Customer existingCustomer = customerRepository.findById(customer.getId()).orElse(customer);
+                cart.setCustomer(existingCustomer);
+            }
+
+            cartRepository.save(cart);
+
+            return new PurchaseResponse(orderTrackingNumber);
+        }
     }
 
-    private String generateOrderTrackingNumber() {
+    private String generateOrderTrackingNumber()
+    {
         return UUID.randomUUID().toString();
     }
 }
