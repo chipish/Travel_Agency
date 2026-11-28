@@ -36,12 +36,16 @@ public class CheckoutServiceImpl implements CheckoutService {
             return new PurchaseResponse("Cart cannot be empty");
         }
         else {
+            cart.setId(null);
             String orderTrackingNumber = generateOrderTrackingNumber();
             cart.setOrderTrackingNumber(orderTrackingNumber);
 
-            cartItems.forEach(cart::add);
+            cartItems.forEach(item -> {
+                item.setId(null);
+                cart.add(item);
+            });
 
-            cart.setStatus(StatusType.ORDERED);
+            cart.setStatus(StatusType.ordered);
 
             Customer customer = purchase.getCustomer();
             if (customer != null && customer.getId() != null)
