@@ -48,7 +48,7 @@ public class Customer {
     private Division division;
 
 
-
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "customer")
     private Set<Cart> carts = new HashSet<>();
+
 }
