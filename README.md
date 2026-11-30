@@ -1,27 +1,96 @@
-<strong> **DO NOT DISTRIBUTE OR PUBLICLY POST SOLUTIONS TO THESE LABS. MAKE ALL FORKS OF THIS REPOSITORY WITH SOLUTION CODE PRIVATE. PLEASE REFER TO THE STUDENT CODE OF CONDUCT AND ETHICAL EXPECTATIONS FOR COLLEGE OF INFORMATION TECHNOLOGY STUDENTS FOR SPECIFICS. ** </strong>
-# WESTERN GOVERNORS UNIVERSITY 
-## D288 – BACK-END PROGRAMMING
-Welcome to Back-End Programming! This is an opportunity for students to develop object-oriented applications that can be integrated with relational databases, write code for object-oriented applications using Spring framework, and implements design patterns for object-oriented applications. 
-FOR SPECIFIC TASK INSTRUCTIONS AND REQUIREMENTS FOR THIS ASSESSMENT, PLEASE REFER TO THE COURSE PAGE.
-## BASIC INSTRUCTIONS
-For this project, you will be building your project using IntelliJ IDEA (Ultimate Edition) in a WGU-provided lab environment. You will be working with an existing MySQL database and Angular front-end, which are supplied for you in the lab environment. You will share this project to a private external GitLab repository and backup regularly. If you wish to work on it on your local machine, you will also need to download the Angular front-end application and create your own MySQL database. Use the links on your course page to install the integrated development environments (IDE), MySQL WorkBench, and IntelliJ IDEA, and pull the project from the lab environment.  
+# Travel Agency Booking & Checkout Service
 
+A Spring Boot RESTful backend service powering a full-stack travel agency reservation and e-commerce application. Built with Java, Spring Data JPA, and MySQL, this service manages vacation packages, excursions, customer records, shopping carts, and order checkout workflows for an Angular single-page frontend.
 
-## SUPPLEMENTAL RESOURCES  
-1.	How to clone a project to IntelliJ using Git?
+---
 
-> Ensure that you have Git installed on your system and that IntelliJ is installed using [Toolbox](https://www.jetbrains.com/toolbox-app/). Make sure that you are using version 2022.3.2. Once this has been confirmed, click the clone button and use the 'IntelliJ IDEA (HTTPS)' button. This will open IntelliJ with a prompt to clone the proejct. Save it in a safe location for the directory and press clone. IntelliJ will prompt you for your credentials. Enter in your WGU Credentials and the project will be cloned onto your local machine.  
+## Tech Stack
 
-2. How to create a branch and start Development?
+* **Language:** Java 17
+* **Framework:** Spring Boot 3 (Spring Web, Spring Data JPA, Spring Data REST)
+* **ORM:** Hibernate
+* **Database:** MySQL 8
+* **Build Tool:** Maven
+* **Frontend Integration:** Angular (CORS-enabled REST API)
 
-- GitLab method
-> Press the '+' button located near your branch name. In the dropdown list, press the 'New branch' button. This will allow you to create a name for your branch. Once the branch has been named, you can select 'Create Branch' to push the branch to your repository.
+---
 
-- IntelliJ method
-> In IntelliJ, Go to the 'Git' button on the top toolbar. Select the new branch option and create a name for the branch. Make sure checkout branch is selected and press create. You can now add a commit message and push the new branch to the local repo.
+## Architecture & Key Features
 
-## SUPPORT
-If you need additional support, please navigate to the course page and reach out to your course instructor.
-## FUTURE USE
-Take this opportunity to create or add to a simple resume portfolio to highlight and showcase your work for future use in career search, experience, and education!
+* **Relational Data Modeling:** Mapped complex entity relationships (`@OneToMany`, `@ManyToOne`, `@ManyToMany`) across customers, countries, divisions, vacations, excursions, carts, and cart items using JPA/Hibernate.
+* **RESTful API Exposure:** Exposed CRUD endpoints via Spring Data REST repositories with Cross-Origin Resource Sharing (`@CrossOrigin`) configured for seamless frontend communication.
+* **Checkout & Order Processing:** Implemented custom `CheckoutController` and `CheckoutService` layers using DTOs (`Purchase`, `PurchaseResponse`) to process multi-item carts, validate order data, persist transactions atomically (`@Transactional`), and generate unique UUID order tracking numbers.
+* **Input Validation:** Added Jakarta Bean Validation constraints (`@NotBlank`, `@NotNull`, etc.) to enforce data integrity on customer and checkout payloads.
+* **Database Seeding:** Created a startup `CommandLineRunner` component (`BootStrapData`) to programmatically populate initial customer records while preventing duplicate entries on restart.
 
+---
+
+## Project Structure
+
+```text
+src/main/java/com/example/demo
+├── bootstrap/       # Database initialization and sample data seeding
+├── config/          # REST configuration and CORS settings
+├── controllers/     # Custom REST endpoints (e.g., CheckoutController)
+├── dao/             # Spring Data JPA repositories
+├── dto/             # Data Transfer Objects for purchase requests/responses
+├── entities/        # JPA entities mapped to MySQL tables
+└── services/        # Business logic and transaction handling
+```
+
+---
+
+## Key API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/vacations` | Retrieve all available vacation packages |
+| `GET` | `/api/excursions` | Retrieve all excursions or filter by vacation |
+| `GET` | `/api/customers` | Retrieve customer profiles |
+| `POST` | `/api/customers` | Create a new customer profile |
+| `PUT` | `/api/customers/{id}` | Update an existing customer profile |
+| `GET` | `/api/countries` | Retrieve supported countries |
+| `GET` | `/api/divisions` | Retrieve states/provinces by country |
+| `POST` | `/api/checkout/purchase` | Validate cart items, save order, and return tracking UUID |
+
+---
+
+## Getting Started
+
+### Prerequisites
+* Java Development Kit (JDK) 17+
+* Maven 3.8+
+* MySQL Server 8.0+
+
+### Database Setup
+1. Start your local MySQL server.
+2. Create the target database schema and load the initial schema/seed SQL script:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS `full-stack-ecommerce`;
+   ```
+3. Update `src/main/resources/application.properties` with your MySQL credentials:
+   ```properties
+   spring.datasource.url=jdbc:mysql://localhost:3306/full-stack-ecommerce?useSSL=false&serverTimezone=UTC
+   spring.datasource.username=YOUR_DB_USERNAME
+   spring.datasource.password=YOUR_DB_PASSWORD
+   spring.jpa.hibernate.ddl-auto=none
+   ```
+
+### Running the Application
+1. Clone the repository:
+   ```bash
+   git clone https://github.com
+   cd travel-booking-backend
+   ```
+2. Build and run the Spring Boot application:
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+3. The backend API will be available at `http://localhost:8080/api`.
+
+---
+
+## Future Improvements
+* Add Spring Security with JWT authentication for customer accounts and admin routes.
+* Implement unit and integration tests using JUnit 5, Mockito, and Testcontainers.
+* Containerize the application and MySQL database with Docker Compose for one-command deployment.
